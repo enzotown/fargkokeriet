@@ -142,9 +142,30 @@ function layout() {
   const r = Math.min(78, Math.max(46, Math.min(W, H) * 0.085));
   // skålen har egen plats till höger om papperet – inget målas under den
   const bowlSpace = r * 2 + Math.max(14, padX * 0.6);
+  const n = BOTTLES.length;
+  const portrait = H > W * 1.15;
+
+  if (portrait) {
+    // smal skärm: burkarna under papperet och knapparna ovanför licensraden
+    const btnH = 44, creditH = 54;
+    const btnY = H - creditH - btnH;
+    L.clear = { x: W - padX - 108, y: btnY, w: 108, h: btnH };
+    L.empty = { x: W - padX - 232, y: btnY, w: 108, h: btnH };
+    const bs = Math.min(66, Math.max(40, (W - padX * 2) / n * 0.95));
+    const bottleCy = btnY - 18 - bs * 0.5;
+    L.bottles = [];
+    for (let i = 0; i < n; i++) {
+      L.bottles.push({ i: i, x: padX + (W - padX * 2) / n * (i + 0.5), y: bottleCy, w: bs * 0.78, h: bs * 0.92 });
+    }
+    const paperBottom = bottleCy - bs * 0.5 - 16;
+    L.paper = { x: padX, y: 96, w: W - padX * 2 - bowlSpace, h: Math.max(170, Math.min(paperBottom - 96, H * 0.52)) };
+    L.bowl = { x: W - padX - r, y: 96 + r + 6, r: r };
+    L.marre = { x: L.paper.x + 78, y: L.paper.y + L.paper.h - 58, s: 0.42 };
+    return;
+  }
+
   L.paper = { x: padX, y: 96, w: W - padX * 2 - bowlSpace, h: H - 96 - Math.min(190, H * 0.27) };
   L.bowl = { x: W - padX - r, y: 96 + r + 6, r: r };
-  const n = BOTTLES.length;
   const bw = Math.min(116, (W - padX * 2 - 280) / n);
   const y = H - Math.min(190, H * 0.27) / 2 - 6;
   L.bottles = [];
