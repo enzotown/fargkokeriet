@@ -33,6 +33,7 @@
   .rostkredit { right:84px; pointer-events:none; } .rostkredit a { pointer-events:auto; }
   @media (max-width:520px){ .rostkredit { font-size:10px; max-width:52vw; } }
 </style>
+<script src="https://www.skolappar.org/kotten.js" defer></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 <style>
@@ -55,6 +56,8 @@
 <script src="ljud/rosten.js"></script>
 <script>
 // Färgkokeriet — blanda och måla
+// Skolappar's snippet (kotten.js from skolappar.org) counts rounds for class mode; nothing else is sent.
+const report = (name, value) => window.skolappar?.event(name, value);
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 let W = 1000, H = 700, DPR = 1;
@@ -427,11 +430,13 @@ function addToBowl(bottle) {
     state.bowl = [];
   }
   state.bowl.push({ id: bottle.id, col: bottle.col });
+  if (state.bowl.length === 1) report('round_start'); // a new mix begins
   tone(420, 0.1, 0.04, 'sine', 300);
   if (state.bowl.length === 2) {
     const res = mixColors(state.bowl[0].id, state.bowl[1].id);
     if (res) {
       state.color = res;
+      report('round_done'); // a colour is mixed – free play, no right or wrong
       const nm = nameOf(res);
       setMsg(nm.toUpperCase() + '!');
       speak(SPEAK[nm] || 'Det blev en ny färg!');
